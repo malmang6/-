@@ -1,0 +1,19 @@
+# Python / Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment variables
+.env
+.env.*
+
+# Vercel local state
+.vercel
+
+# OS files
+Thumbs.db
+.DS_Store

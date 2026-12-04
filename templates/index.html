@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사다리타기 게임</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge">LADDER GAME</span>
+        <h1>두근두근 사다리타기</h1>
+        <p class="subtitle">참여자 인원과 이름을 입력하고, 팡파레와 함께 결과를 확인하세요!</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="soundToggleBtn" class="btn btn-ghost" aria-pressed="true">
+          🔊 효과음 켜짐
+        </button>
+      </div>
+    </header>
+
+    <!-- Setup Section -->
+    <section id="setupSection" class="card setup-card">
+      <div class="setup-top">
+        <div class="count-control">
+          <label for="playerCountInput">참여자 인원수 (2 ~ 12명)</label>
+          <div class="stepper">
+            <button type="button" id="decreaseCountBtn" class="btn btn-step" aria-label="인원 감소">−</button>
+            <input type="number" id="playerCountInput" min="2" max="12" value="4" />
+            <button type="button" id="increaseCountBtn" class="btn btn-step" aria-label="인원 증가">+</button>
+          </div>
+        </div>
+
+        <div class="preset-group">
+          <span class="preset-label">빠른 결과 채우기:</span>
+          <button type="button" class="btn btn-chip" data-preset="one-winner">1명 당첨</button>
+          <button type="button" class="btn btn-chip" data-preset="coffee">커피 내기</button>
+          <button type="button" class="btn btn-chip" data-preset="rank">순위 정하기</button>
+          <button type="button" id="shuffleOutcomesBtn" class="btn btn-chip">결과 섞기 🔀</button>
+        </div>
+      </div>
+
+      <div class="inputs-grid">
+        <div class="input-column">
+          <h2>참여자 이름</h2>
+          <div id="participantsContainer" class="field-list"></div>
+        </div>
+        <div class="input-column">
+          <h2>도착 결과 / 벌칙·상품</h2>
+          <div id="outcomesContainer" class="field-list"></div>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <div class="speed-control">
+          <label for="speedSelect">사다리 이동 속도</label>
+          <select id="speedSelect">
+            <option value="slow">느리게 (긴장감 UP)</option>
+            <option value="normal" selected>보통</option>
+            <option value="fast">빠르게</option>
+          </select>
+        </div>
+        <button type="button" id="generateLadderBtn" class="btn btn-primary btn-lg">
+          🎯 사다리 생성하기
+        </button>
+      </div>
+    </section>
+
+    <!-- Game Stage Section -->
+    <section id="gameSection" class="card game-card hidden">
+      <div class="game-toolbar">
+        <div class="toolbar-info">
+          <span class="pill" id="gameStatusBadge">참여자를 클릭하거나 전체 출발을 눌러주세요!</span>
+        </div>
+        <div class="toolbar-buttons">
+          <button type="button" id="runAllBtn" class="btn btn-accent">🎉 전체 결과 한 번에 보기</button>
+          <button type="button" id="regenerateBtn" class="btn btn-secondary">🔄 사다리 다시 섞기</button>
+          <button type="button" id="backToSetupBtn" class="btn btn-ghost">⚙️ 인원·이름 수정</button>
+        </div>
+      </div>
+
+      <div class="ladder-scroll">
+        <div id="ladderBoard" class="ladder-board">
+          <div id="topNodes" class="nodes-row top-nodes"></div>
+          <div class="canvas-wrap">
+            <canvas id="ladderCanvas"></canvas>
+          </div>
+          <div id="bottomNodes" class="nodes-row bottom-nodes"></div>
+        </div>
+      </div>
+
+      <div id="completedSummary" class="completed-summary hidden">
+        <h3>진행 완료 현황</h3>
+        <div id="summaryChips" class="summary-chips"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Result Popup Modal -->
+  <div id="resultModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" id="closeModalBtn" class="modal-close" aria-label="팝업 닫기">✕</button>
+      <div class="fanfare-stage">
+        <img
+          src="{{ url_for('static', filename='images/fanfare.svg') }}"
+          alt="축하 팡파레"
+          class="fanfare-image"
+        />
+      </div>
+      <div class="modal-badge">🎊 최종 결정 완료! 🎊</div>
+      <h2 id="modalTitle" class="modal-title">결과 발표</h2>
+      <div id="modalContent" class="modal-content"></div>
+      <div class="modal-actions">
+        <button type="button" id="replaySoundBtn" class="btn btn-secondary">🎺 팡파레 다시 듣기</button>
+        <button type="button" id="confirmModalBtn" class="btn btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="fanfareAudio" src="{{ url_for('static', filename='audio/fanfare.wav') }}" preload="auto"></audio>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
